@@ -6,9 +6,6 @@ try {
 
     $zbozi = new ZboziKonverze(1234567890, "fedcba9876543210123456789abcdef");
     
-    // testovací režim
-    //$zbozi->useSandbox(true);
-
     $zbozi->addCartItem(array(
         "productName" => "Název položky",
         "itemId" => "id_polozky",

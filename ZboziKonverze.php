@@ -135,7 +135,9 @@ class ZboziKonverze {
     private $sandbox;
 
     /**
-     * Set if sandbox URL will be used.
+     * Kept so that existing callers don't fail with an undefined method.
+     * sandbox.zbozi.cz is shut down, so send() throws while sandbox is on
+     * instead of sending test data to production.
      *
      * @param boolean $val
      */
@@ -347,12 +349,7 @@ class ZboziKonverze {
     {
         $url = $this::BASE_URL;
         $url = str_replace("%%SHOP_ID%%", $this->SHOP_ID, $url);
-
-        if ($this->sandbox) {
-            $url = str_replace("%%DOMAIN%%", "sandbox.zbozi.cz", $url);
-        } else {
-            $url = str_replace("%%DOMAIN%%", "www.zbozi.cz", $url);
-        }
+        $url = str_replace("%%DOMAIN%%", "www.zbozi.cz", $url);
 
         return $url;
     }
@@ -366,6 +363,10 @@ class ZboziKonverze {
      */
     public function send()
     {
+        if ($this->sandbox) {
+            throw new ZboziKonverzeException('Sandbox sandbox.zbozi.cz is shut down; test with Seznam Event Measurement in the Sklik Sandbox: https://www.sklik.cz/event-management/sandbox');
+        }
+
         $url = $this->getUrl();
 
         // send request and check for valid response

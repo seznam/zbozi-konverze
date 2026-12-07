@@ -6,7 +6,7 @@ Pro získání výhod spojených s měřením konverzí Seznam Nákupy, jakými 
 
 Pro autentizaci a autorizaci se využívá ID provozovny a tajný klíč. Tyto údaje získáte v [administraci](https://prodejce.seznam.cz/), kde je také třeba schválit souhlas se smluvními podmínkami pro měření konverzí a uzavřít dohodu o zpracování osobních údajů.
 
-Pro odladění a ověření funkčnosti své implementace měření konverzí můžete využít testovací prostředí – [Sandbox](http://sandbox.zbozi.cz). K dispozici je vám i [nápověda](https://napoveda.sklik.cz/inzerce-nakupy/merici-a-konverzni-kod-zbozi-cz/)
+Provoz testovacího prostředí (sandbox) pro tento kód je ukončený. Měření konverzí přechází na [Seznam Event Measurement (SEM)](https://napoveda.sklik.cz/merici-skripty/seznam-event-measurement/zaciname-se-sem/nasazeni-a-prechod-na-sem/); jeho nasazení ověříte v [Sandboxu ve Správě měření](https://www.sklik.cz/event-management/sandbox) v Skliku ([návod](https://napoveda.sklik.cz/merici-skripty/seznam-event-measurement/zaciname-se-sem/testovani-sandbox/)). K dispozici je vám i [nápověda](https://napoveda.sklik.cz/inzerce-nakupy/merici-a-konverzni-kod-zbozi-cz/)
 
 
 ## Předávaná data
@@ -17,9 +17,9 @@ Všechny textové údaje musí být v kódování `utf-8`. Znaky nepatřící do
 
 Název proměnné | Povinný       | Popis
 :------------- | :------------ | :---------
-zboziId | Ano | (int) ID provozovny, získáte v [administraci své provozovny](https://prodejce.seznam.cz/), případně na testovacím Sandboxu.
+zboziId | Ano | (int) ID provozovny, získáte v [administraci své provozovny](https://prodejce.seznam.cz/).
 orderId | Ano | (string, maximum 255 znaků) Číslo/kód objednávky vygenerovaný vaším e-shopem. Je třeba aby se shodovalo u frontend i backend konverzního kódu, aby mohly být údaje spojené.
-zboziType | Ne | (string) "standard" = standardní měření konverzí (default); "limited" = omezené měření; "sandbox" = testovací režim standardního měření
+zboziType | Ne | (string) "standard" = standardní měření konverzí (default); "limited" = omezené měření
 consent | Ano | (int) Souhlas od návštěvníka na odeslání konverzního hitu, povolené hodnoty: 0 (není souhlas) nebo 1 (je souhlas). Podrobnější informace o souhlasu [najdete níže](#souhlas-u%C5%BEivatele-s-m%C4%9B%C5%99en%C3%ADm--consent).
 eid | Doporučený | (string) E-mail zákazníka, lze posílat prostý text nebo hash, popis je [v dokumentaci identity (sekce Hashovaný email)](https://vyvojari.seznam.cz/identita/eid). Předávejte, jen máte-li výslovný souhlas zákazníka. Vizte též sekci [eid vs. email](#eid-vs-email).
 aid | Doporučený | (objekt s adresou) Bydliště nebo poštovní adresa zákazníka. Posílejte, jen máte-li jeho výslovný souhlas. Obsahuje pole a1 až a6, popis je [v dokumentaci identity (sekce Adresa)](https://vyvojari.seznam.cz/identita/adresa).
@@ -60,7 +60,7 @@ Frontend kód by měl být na stránce zobrazující se po odeslání/potvrzení
     var conversionConf = {
         zboziId: ID_PROVOZOVNY, // ID provozovny dle Centra prodejce
         orderId: "CISLO OBJEDNAVKY",  // Číslo objednávky
-        zboziType: "standard", // Typ měření konverzí Seznam Nákupy, pro testovací režim uvádějte "sandbox"
+        zboziType: "standard", // Typ měření konverzí Seznam Nákupy
         consent: SOUHLAS, // Souhlas od návštěvníka na odeslání konverzního hitu
         
         id: SKLIK_ID, // ID konverzního kódu Skliku (pro měření konverzí i pro Sklik)
@@ -88,8 +88,8 @@ Používáte-li na webu omezení Content Security Policy, je nutné aby povolova
 ### Autentizace a autorizace
 Název proměnné | Povinný       | Popis
 :------------- | :------------ | :---------
-SHOP_ID | Ano | (int) ID provozovny, získáte v [administraci své provozovny](https://prodejce.seznam.cz/), případně na testovacím Sandboxu.
-PRIVATE_KEY | Ano | (string, maximum 255 znaků) Tajný klíč využívaný výhradně pro autorizaci požadavků z backendu, získáte také v [administraci své provozovny](https://prodejce.seznam.cz/), případně na testovacím Sandboxu. Při prozrazení tohoto kódu si vygenerujte nový.
+SHOP_ID | Ano | (int) ID provozovny, získáte v [administraci své provozovny](https://prodejce.seznam.cz/).
+PRIVATE_KEY | Ano | (string, maximum 255 znaků) Tajný klíč využívaný výhradně pro autorizaci požadavků z backendu, získáte také v [administraci své provozovny](https://prodejce.seznam.cz/). Při prozrazení tohoto kódu si vygenerujte nový.
 
 ### Vlastnosti objednávky
 
@@ -139,9 +139,6 @@ try {
     // inicializace
     $zbozi = new ZboziKonverze(ID PROVOZOVNY, "TAJNY KLIC");
 
-    // testovací režim
-    //$zbozi->useSandbox(true);
-
     // nastavení informací o objednávce
     $zbozi->setOrder(array(
         "orderId" => "CISLO OBJEDNAVKY",
@@ -190,11 +187,6 @@ V případě, že nemůžete či nechcete použít některý z připravených mo
 Údaje o nákupu mohou být předány dvěma způsoby. Prvním a doporučovaným způsobem je zaslání HTTP POST requestu, jehož obsahem je JSON s údaji o nákupu. Druhou možností je zaslání HTTP GET requestu, ve kterém se údaje o nákupu serializují do URL parametrů.
 
 Request je nutné odeslat na adresu `https://www.zbozi.cz/action/SHOP_ID/conversion/backend`, kde `SHOP_ID` je unikátní pro každý e-shop.
-Pro testování lze použít adresu `https://sandbox.zbozi.cz/action/TEST_ID/conversion/backend`, kde vám `TEST_ID` bude náhodně vygenerováno.
-
-> **Upozornění pro testovací režim:**
->
-> Data zaslaná na testovací rozhraní může vidět každý, kdo zná `TEST_ID`, proto testovací rozhraní nepoužívejte na posílání skutečných dat!
 
 #### HTTP POST
 
@@ -209,7 +201,6 @@ Content-Type: application/json
 
 {
     "PRIVATE_KEY": "TAJNY KLIC",
-    "sandbox": false,
     "orderId": "CISLO OBJEDNAVKY",
     "email": "email@example.com",
     "deliveryType": "CESKA_POSTA",
